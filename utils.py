@@ -43,10 +43,12 @@ def display_banner():
     """Display application banner."""
     banner = """
 ╔═══════════════════════════════════════════╗
-║          SolveCrypto v2.0                 ║
+║     SolveCrypto v2.1 - Enhanced 🚀        ║
 ║     Advanced RSA Challenge Solver         ║
 ║                                           ║
 ║         Created by Mooder1 🤠             ║
+║                                           ║
+║  New: Auto-solve | Parallel | Hastad     ║
 ╚═══════════════════════════════════════════╝
     """
     console.print(Panel(banner, style="bold blue"))
@@ -98,6 +100,9 @@ def display_help(commands: dict, title: str = "Available Commands"):
         'common_modulus': 'Common modulus attack',
         'pollard_rho': 'Pollard rho factorization',
         'fermat': 'Fermat factorization',
+        'auto': 'Automatic attack - tries all methods',
+        'parallel': 'Parallel attack suite - fast multi-threaded',
+        'hastad': 'Hastad broadcast attack for multiple ciphertexts',
         'help': 'Show this help message',
         'exit': 'Exit the program'
     }

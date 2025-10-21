@@ -151,27 +151,47 @@ class MoodRSA:
             print_error("Wiener's attack failed")
     
     def _attack_common_modulus(self) -> None:
-        """Common modulus attack."""
+        """Common modulus attack with improved validation."""
         print_info("Common modulus attack requires two ciphertexts with same n but different e values")
         try:
             n = self.rsa_params['n']
             c1 = self.rsa_params['ct']
             e1 = self.rsa_params['e']
-            
+
             if not all([n, c1, e1]):
                 print_error("n, ct, and e must be set")
                 return
-                
-            c2 = int(input("Enter second ciphertext: "))
-            e2 = int(input("Enter second exponent: "))
-            
+
+            # Validate second ciphertext
+            c2_input = input("Enter second ciphertext: ").strip()
+            if not c2_input or not c2_input.isdigit():
+                print_error("Invalid ciphertext - must be a positive integer")
+                return
+            c2 = int(c2_input)
+
+            # Validate second exponent
+            e2_input = input("Enter second exponent: ").strip()
+            if not e2_input or not e2_input.isdigit():
+                print_error("Invalid exponent - must be a positive integer")
+                return
+            e2 = int(e2_input)
+
+            # Verify gcd(e1, e2) = 1
+            import math
+            if math.gcd(e1, e2) != 1:
+                print_error(f"e1 ({e1}) and e2 ({e2}) must be coprime for common modulus attack")
+                return
+
             result = solver.common_modulus_attack(n, c1, c2, e1, e2)
             if result:
                 self._display_result(result)
             else:
                 print_error("Common modulus attack failed")
-        except ValueError:
-            print_error("Invalid input for common modulus attack")
+        except ValueError as e:
+            print_error(f"Invalid input: {e}")
+        except Exception as e:
+            print_error(f"Attack failed: {e}")
+            logger.error(f"Common modulus attack error: {e}")
     
     def _attack_pollard_rho(self) -> None:
         """Pollard's rho factorization."""
@@ -298,6 +318,83 @@ class MoodRSA:
         """Exit solver mode."""
         self.running = False
         print_info("Returning to main menu...")
+
+    def _attack_auto(self) -> None:
+        """Automatic attack - tries all methods."""
+        n = self.rsa_params['n']
+        e = self.rsa_params['e']
+        ct = self.rsa_params['ct']
+
+        if not all([n, e, ct]):
+            print_error("n, e, and ct must be set for auto attack")
+            return
+
+        print_info("Starting automatic attack sequence...")
+        result = solver.auto_attack(
+            n, e, ct,
+            p=self.rsa_params.get('p', 0),
+            q=self.rsa_params.get('q', 0),
+            phi=self.rsa_params.get('phi', 0),
+            d=self.rsa_params.get('d', 0)
+        )
+
+        if result is not None:
+            self._display_result(result)
+        else:
+            print_error("All automatic attacks failed")
+
+    def _attack_parallel(self) -> None:
+        """Parallel attack suite - runs multiple attacks simultaneously."""
+        n = self.rsa_params['n']
+        e = self.rsa_params['e']
+        ct = self.rsa_params['ct']
+
+        if not all([n, e, ct]):
+            print_error("n, e, and ct must be set for parallel attack")
+            return
+
+        print_info("Starting parallel attack suite...")
+        result = solver.parallel_attack_suite(n, e, ct)
+
+        if result is not None:
+            self._display_result(result)
+        else:
+            print_error("Parallel attack suite failed")
+
+    def _attack_hastad(self) -> None:
+        """Hastad's broadcast attack for multiple ciphertexts."""
+        print_info("Hastad's broadcast attack for same message encrypted with same e but different moduli")
+
+        try:
+            e_input = input("Enter public exponent e (default 3): ").strip()
+            e = int(e_input) if e_input else 3
+
+            num_ct = int(input(f"How many ciphertexts do you have? (minimum {e}): "))
+            if num_ct < e:
+                print_error(f"Need at least {e} ciphertexts for Hastad's attack with e={e}")
+                return
+
+            ciphertexts = []
+            moduli = []
+
+            for i in range(num_ct):
+                ct = int(input(f"Enter ciphertext #{i+1}: "))
+                n = int(input(f"Enter modulus #{i+1}: "))
+                ciphertexts.append(ct)
+                moduli.append(n)
+
+            result = solver.hastads_broadcast_attack(ciphertexts, moduli, e)
+
+            if result is not None:
+                self._display_result(result)
+            else:
+                print_error("Hastad's attack failed")
+
+        except ValueError as ex:
+            print_error(f"Invalid input: {ex}")
+        except Exception as ex:
+            print_error(f"Hastad's attack failed: {ex}")
+            logger.error(f"Hastad attack error: {ex}")
     
     def _calculate_phi_and_d(self) -> None:
         """Calculate phi and d from p and q."""

@@ -120,11 +120,17 @@ class SolveCryptoMain:
 @click.option('--debug', is_flag=True, help='Enable debug logging')
 @click.option('--version', is_flag=True, help='Show version information')
 def main(debug: bool, version: bool) -> None:
-    """SolveCrypto v2.0 - Advanced RSA Challenge Solver."""
+    """SolveCrypto v2.1 - Advanced RSA Challenge Solver."""
     if version:
-        print("SolveCrypto v2.0.0")
+        print("SolveCrypto v2.1.0 - Enhanced Edition")
         print("Advanced RSA Challenge Solver")
         print("Created by Mooder1")
+        print("\nNew in v2.1:")
+        print("  - Auto-solve mode")
+        print("  - Parallel attack suite")
+        print("  - Hastad's broadcast attack")
+        print("  - Batch processing from files")
+        print("  - Enhanced validations and bug fixes")
         return
     
     app = SolveCryptoMain(debug=debug)

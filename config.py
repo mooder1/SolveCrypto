@@ -41,6 +41,9 @@ SOLVE_COMMANDS = {
     'common_modulus': ['common', 'cm'],
     'pollard_rho': ['pollard', 'rho'],
     'fermat': ['fermat', 'fm'],
+    'auto': ['auto', 'autosolve', 'automatic'],
+    'parallel': ['parallel', 'fast', 'multi'],
+    'hastad': ['hastad', 'broadcast', 'hb'],
     'help': ['help', '?'],
     'exit': ['exit', 'quit', 'back']
 }
